@@ -117,6 +117,8 @@ end
 ns.RegisterModule({
 	key = "hidePartyText",
 	name = "Hide Party Text",
+	category = "Interface",
+	group = "Unit frames",
 	description = "Hides the health and power numbers on the party frames, and shows a party member's numbers only while you hover them.",
 	OnLogin = function()
 		local f = CreateFrame("Frame")

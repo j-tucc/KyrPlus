@@ -109,7 +109,9 @@ ns.RegisterModule({
 	key = "editModeBarGhosts",
 	name = "Edit Mode Bar Ghosts",
 	description = "Adds a \"Hide action bar overlays\" box under the Edit Mode window, so you can select and move the frames under your action bars without moving the bars.",
-	commands = "/ebg toggles the box.",
+	category = "Interface",
+	group = "Edit Mode",
+	commands = "/ebg ticks or unticks the box, even with Edit Mode closed.",
 	OnLogin = function(moduleDB)
 		db = moduleDB
 		if not EditModeManagerFrame then

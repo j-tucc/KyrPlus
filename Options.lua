@@ -1,59 +1,37 @@
--- Options > AddOns > Kyr Plus: one checkbox per tweak, built with the game's own Settings controls.
+-- Options > AddOns > Kyr Plus: a title page with a button that opens the Kyr Plus window (as Leatrix Plus does).
 local _, ns = ...
 
-local category
-
-local function Tooltip(module)
-	local text = module.description
-	if module.commands then
-		text = text .. "\n\n" .. module.commands
-	end
-	if module.requires then
-		local missing = ns.MissingRequirement(module) and ", which isn't loaded right now" or ""
-		text = text .. ("\n\nOnly works with %s%s."):format(module.requires, missing)
-	end
-	return text .. "\n\nTakes effect after you reload the UI."
-end
+local registered
 
 function ns.RegisterOptions()
-	if category or not (Settings and Settings.RegisterVerticalLayoutCategory) then
+	if registered or not (Settings and Settings.RegisterCanvasLayoutCategory) then
 		return
 	end
-	local layout
-	category, layout = Settings.RegisterVerticalLayoutCategory("Kyr Plus")
+	registered = true
 
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tweaks", "Each switch takes effect after you reload the UI."))
+	local canvas = CreateFrame("Frame")
 
-	local sorted = {}
-	for i, module in ipairs(ns.modules) do
-		sorted[i] = module
-	end
-	table.sort(sorted, function(a, b) return a.name < b.name end)
+	local title = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+	title:SetPoint("TOP", 0, -72)
+	title:SetText("Kyr Plus")
+	local font, _, flags = title:GetFont()
+	if font then title:SetFont(font, 64, flags) end
 
-	for _, module in ipairs(sorted) do
-		local setting = Settings.RegisterAddOnSetting(category, "KyrPlus_" .. module.key, module.key, ns.db.enabled,
-			Settings.VarType.Boolean, module.name, true)
-		setting:SetValueChangedCallback(function()
-			if ns.IsPending(module) then
-				ns.Print(("%s turns %s after you reload the UI."):format(module.name, ns.IsOn(module) and "on" or "off"))
-			end
-		end)
-		Settings.CreateCheckbox(category, setting, function() return Tooltip(module) end)
-	end
+	local about = canvas:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	about:SetPoint("TOP", title, "BOTTOM", 0, -20)
+	about:SetText("Small quality-of-life tweaks for WoW: Forever, each with its own switch.")
 
-	if CreateSettingsButtonInitializer then
-		layout:AddInitializer(CreateSettingsButtonInitializer("Apply changes", RELOADUI or "Reload UI", ReloadUI,
-			"Reloads the UI so switched tweaks turn on or off.", false))
-	end
+	local open = CreateFrame("Button", nil, canvas, "UIPanelButtonTemplate")
+	open:SetSize(180, 32)
+	open:SetPoint("TOP", about, "BOTTOM", 0, -40)
+	open:SetText("Open Kyr Plus")
+	open:SetScript("OnClick", function() ns.TogglePanel(true) end)
 
+	local slash = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	slash:SetPoint("TOP", open, "BOTTOM", 0, -12)
+	slash:SetText("or type /kyr")
+
+	local category = Settings.RegisterCanvasLayoutCategory(canvas, "Kyr Plus")
 	Settings.RegisterAddOnCategory(category)
-end
-
--- Returns false if there's no options panel to open.
-function ns.OpenOptions()
-	if not category then
-		return false
-	end
-	Settings.OpenToCategory(category:GetID())
-	return true
+	ns.optionsOpenButton = open
 end

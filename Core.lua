@@ -1,13 +1,16 @@
--- Kyr Plus: small quality-of-life tweaks for WoW: Forever in one addon, each with its own switch
--- (Options > AddOns > Kyr Plus, or /kyr). Like Leatrix Plus, a switch takes effect after a reload:
+-- Kyr Plus: small quality-of-life tweaks for WoW: Forever in one addon, each with its own switch in
+-- the Kyr Plus window (/kyr, Panel.lua). Like Leatrix Plus, a switch takes effect after a reload:
 -- most tweaks hook Blizzard functions, and a hook can't be taken back.
 --
 -- Each tweak is a file in Modules\ that calls ns.RegisterModule with:
 --   key          saved-variable key; never rename it
---   name         shown in the options
---   description  the checkbox tooltip
---   commands     optional, slash commands to list in the tooltip
---   requires     optional addon name: the module only runs if that addon is loaded
+--   name         the switch's label
+--   description  the switch's tooltip
+--   category     the window's section it's in (its menu entry), such as "Interface"
+--   group        the heading it's under in that section
+--   commands     optional, its slash commands, one sentence starting with the command
+--   requires     optional addon folder name: the module only runs if that addon is loaded
+--   requiresTitle  optional, that addon's name as players know it
 --   OnLoad(db)   optional, runs at ADDON_LOADED, before other addons' PLAYER_LOGIN code. Not
 --                allowed with requires, since the required addon may load after Kyr Plus.
 --   OnLogin(db)  optional, runs at PLAYER_LOGIN
@@ -109,7 +112,7 @@ frame:SetScript("OnEvent", function(self, event, name)
 end)
 
 local function PrintList()
-	ns.Print("tweaks (Options > AddOns > Kyr Plus to switch them):")
+	ns.Print("tweaks (/kyr opens the window to switch them):")
 	for _, module in ipairs(ns.modules) do
 		local state
 		if ns.active[module.key] then
@@ -131,10 +134,8 @@ SlashCmdList.KYRPLUS = function(msg)
 	if msg == "list" or msg == "status" then
 		PrintList()
 	elseif msg == "" then
-		if not ns.OpenOptions() then
-			PrintList()
-		end
+		ns.TogglePanel()
 	else
-		ns.Print("/kyr opens the options. /kyr list shows every tweak and whether it's on.")
+		ns.Print("/kyr opens the window. /kyr list shows every tweak and whether it's running.")
 	end
 end

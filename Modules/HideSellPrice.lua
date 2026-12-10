@@ -22,7 +22,10 @@ ns.RegisterModule({
 	key = "hideSellPrice",
 	name = "Hide Sell Price",
 	description = "Hides the game's own \"Sell Price\" line on item tooltips while Auctionator shows its Vendor line, so the price isn't listed twice.",
+	category = "Items",
+	group = "Tooltips",
 	requires = "Auctionator",
+	requiresTitle = "Auctionator",
 	OnLogin = function()
 		-- Path 1: data-driven tooltips. Returning true from a line pre-call skips that line entirely
 		-- (the same trick Questie uses to hide native quest lines).

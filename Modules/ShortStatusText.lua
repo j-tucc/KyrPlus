@@ -58,6 +58,8 @@ end
 ns.RegisterModule({
 	key = "shortStatusText",
 	name = "Short Status Text",
+	category = "Interface",
+	group = "Unit frames",
 	description = "With Status Text set to Numeric (Options > Interface), health and power bars show only the current value (1,024) instead of current / max (1,024 / 1,024).",
 	OnLogin = function()
 		if type(TextStatusBar_UpdateTextStringWithValues) == "function" then

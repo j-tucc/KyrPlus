@@ -91,7 +91,10 @@ ns.RegisterModule({
 	key = "leatrixTurnInFix",
 	name = "Leatrix Turn-in Fix",
 	description = "Finishes quest turn-ins that Leatrix Plus's quest automation leaves waiting on Continue, which happens when a required item is a crafting reagent or account-bound. It follows Leatrix's own quest settings.",
+	category = "Automation",
+	group = "Quests",
 	requires = "Leatrix_Plus",
+	requiresTitle = "Leatrix Plus",
 	OnLogin = function()
 		hooksecurefunc("CompleteQuest", function() lastComplete = GetTime() end)
 		hooksecurefunc("GetQuestReward", function() lastReward = GetTime() end)

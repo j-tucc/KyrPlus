@@ -149,7 +149,9 @@ ns.RegisterModule({
 	key = "meterToggle",
 	name = "Meter Toggle",
 	description = "Adds /dps to show or hide the built-in damage meter. It changes the same setting as Options > Advanced > Enable Damage Meter, and waits until combat ends if you use it in combat.",
-	commands = "/dps toggles the meter. Also /dps on, /dps off and /dps status.",
+	category = "Interface",
+	group = "Damage meter",
+	commands = "/dps shows or hides the damage meter. Also /dps on, /dps off and /dps status.",
 	OnLogin = function()
 		frame = CreateFrame("Frame")
 		frame:SetScript("OnEvent", function(_, event)

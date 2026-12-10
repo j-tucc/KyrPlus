@@ -183,7 +183,9 @@ ns.RegisterModule({
 	key = "quiverInBags",
 	name = "Quiver In Bags",
 	description = "Gives your quiver or ammo pouch its own labelled section at the bottom of the combined backpack, instead of mixing its slots into the bag grid. Works alongside Reagent In Bags.",
-	commands = "/qbag shows which bag it treats as your quiver.",
+	category = "Items",
+	group = "Bags",
+	commands = "/qbag shows which bag counts as your quiver.",
 	OnLoad = function()
 		SLASH_KYRPLUS_QUIVERINBAGS1 = "/qbag"
 		SlashCmdList.KYRPLUS_QUIVERINBAGS = Status

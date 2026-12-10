@@ -1,8 +1,18 @@
 # Kyr Plus
 
-Small quality-of-life tweaks for the **WoW: Forever** client (`## Interface: 16001`), in one addon. Each tweak has its own switch in **Options > AddOns > Kyr Plus**. Like Leatrix Plus, a switch takes effect after you reload the UI; the panel has a Reload UI button for that.
+Small quality-of-life tweaks for the **WoW: Forever** client (`## Interface: 16001`), in one addon, each with its own switch.
 
-`/kyr` opens the options. `/kyr list` prints every tweak and whether it's on.
+`/kyr` opens the Kyr Plus window, and `/kyr list` prints every tweak and whether it's running. **Options > AddOns > Kyr Plus** has a button that opens the window too.
+
+## The window
+
+It's laid out like Leatrix Plus's options panel:
+
+- **Sections down the left:** Home, Automation, Interface and Items. Each tweak's switch is under a heading in its section.
+- **Tooltips beside the window:** hover over a switch to see what the tweak does, its slash command, and the addon it needs, if any. A tweak whose addon isn't loaded has a grey label.
+- **Reload button in the footer:** a switch takes effect after you reload the UI, as in Leatrix Plus. The button lights up once a switch no longer matches what's running, so you can flip several and reload once.
+
+Drag the window to move it. It reopens where you left it, on the section you last viewed. Escape closes it.
 
 ## Tweaks
 
@@ -20,11 +30,11 @@ Every tweak starts switched on. A tweak that needs another addon stays idle whil
 
 ## Adding a tweak
 
-Add a file to `Modules\`, list it in `KyrPlus.toc`, and call `ns.RegisterModule` from it. The fields are described at the top of `Core.lua`. A module gets its own saved table, and an error while it starts goes to the error handler (BugSack) without stopping the other modules.
+Add a file to `Modules\`, list it in `KyrPlus.toc`, and call `ns.RegisterModule` from it. The fields are described at the top of `Core.lua`; `category` and `group` place its switch in the window, which builds its sections from them. A module gets its own saved table, and an error while it starts goes to the error handler (BugSack) without stopping the other modules.
 
 ## History
 
-These were seven separate addons: EditModeBarGhosts, HidePartyText, HideSellPrice, LeatrixTurnInFix, MeterToggle, QuiverInBags and ShortStatusText. Their behaviour and slash commands are unchanged, except that HideSellPrice's `/hsp` on/off command is replaced by its switch in the options.
+These were seven separate addons: EditModeBarGhosts, HidePartyText, HideSellPrice, LeatrixTurnInFix, MeterToggle, QuiverInBags and ShortStatusText. Their behaviour and slash commands are unchanged, except that HideSellPrice's `/hsp` on/off command is replaced by its switch in the window.
 
 ## Install
 
