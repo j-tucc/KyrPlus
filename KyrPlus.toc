@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Kyr Plus
+## Notes: Small quality-of-life tweaks for WoW: Forever, each with its own switch. /kyr
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+## SavedVariables: KyrPlusDB
+
+Core.lua
+Modules\EditModeBarGhosts.lua
+Modules\HidePartyText.lua
+Modules\HideSellPrice.lua
+Modules\LeatrixTurnInFix.lua
+Modules\MeterToggle.lua
+Modules\QuiverInBags.lua
+Modules\ShortStatusText.lua
+Options.lua
