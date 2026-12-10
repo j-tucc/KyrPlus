@@ -11,11 +11,13 @@
 --   commands     optional, its slash commands, one sentence starting with the command
 --   requires     optional addon folder name: the module only runs if that addon is loaded
 --   requiresTitle  optional, that addon's name as players know it
---   OnLoad(db)   optional, runs at ADDON_LOADED, before other addons' PLAYER_LOGIN code. Not
---                allowed with requires, since the required addon may load after Kyr Plus.
---   OnLogin(db)  optional, runs at PLAYER_LOGIN
--- db is the module's own saved table, KyrPlusDB.data[key]. A module that errors while starting
--- is reported to the error handler (BugSack) and doesn't stop the others.
+--   perCharacter optional, true if the module also keeps data for each character
+--   OnLoad(db, charDB)   optional, runs at ADDON_LOADED, before other addons' PLAYER_LOGIN code.
+--                Not allowed with requires, since the required addon may load after Kyr Plus.
+--   OnLogin(db, charDB)  optional, runs at PLAYER_LOGIN
+-- db is the module's own saved table, KyrPlusDB.data[key], shared by every character. charDB is
+-- this character's KyrPlusCharDB[key], passed only to modules with perCharacter. A module that
+-- errors while starting is reported to the error handler (BugSack) and doesn't stop the others.
 
 local ADDON, ns = ...
 
@@ -59,8 +61,12 @@ local function Start(module, method)
 	end
 	local data = ns.db.data
 	data[module.key] = data[module.key] or {}
-	local db = data[module.key]
-	xpcall(function() fn(db) end, geterrorhandler())
+	local db, charDB = data[module.key], nil
+	if module.perCharacter then
+		ns.charDB[module.key] = ns.charDB[module.key] or {}
+		charDB = ns.charDB[module.key]
+	end
+	xpcall(function() fn(db, charDB) end, geterrorhandler())
 end
 
 local function OnAddonLoaded()
@@ -69,6 +75,8 @@ local function OnAddonLoaded()
 	db.enabled = db.enabled or {}
 	db.data = db.data or {}
 	ns.db = db
+	KyrPlusCharDB = KyrPlusCharDB or {}
+	ns.charDB = KyrPlusCharDB
 
 	for _, module in ipairs(ns.modules) do
 		if db.enabled[module.key] == nil then

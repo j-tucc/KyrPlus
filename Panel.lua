@@ -13,7 +13,7 @@ local COLUMN_X = { 146, 340 }
 local TOP_Y = -72 -- first heading
 local ROW = 20
 local LABEL_MAX = 152 -- longest checkbox label before it's cut short
-local CATEGORY_ORDER = { "Automation", "Interface", "Items" } -- other categories follow, A to Z
+local CATEGORY_ORDER = { "Automation", "Interface", "Items", "Quests & Maps", "Characters" } -- others follow, A to Z
 local PARCHMENT = "Interface\\ACHIEVEMENTFRAME\\UI-GuildAchievement-Parchment-Horizontal-Desaturated.png"
 
 local panel
