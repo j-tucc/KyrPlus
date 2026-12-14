@@ -20,9 +20,11 @@ Drag the window to move it. It reopens where you left it, on the section you las
 |---|---|---|
 | Attune Checklist | Adds a Checklist tab to Attune's dungeon pages: the quests to have in your log before you go in, and the ones you pick up inside, each ticked while it's in your log. Needs Attune. | |
 | Edit Mode Bar Ghosts | Adds a "Hide action bar overlays" box under the Edit Mode window, so you can select and move the frames under your action bars without moving the bars. | `/ebg` toggles the box |
+| Factoruide Step Chime | Plays a chime when you finish the Factoruide guide step you're on (a quest objective, or a grind to a level), so you know to look at its tracker and pick what's next. Accepts and turn-ins don't chime, and nothing plays while Factoruide's windows are hidden. Needs Factoruide. | `/fgchime` plays it and lists the sounds, `/fgchime 1` to `4` picks one |
 | Flight Paths Known | Records which flight paths each character knows, and shows it on Questie's flight master tooltips and as green or red Leatrix Maps flight icons. Open a flight map once per continent to sync it. | `/qfp`, `/qfp questie`, `/qfp reset` |
 | Group Finder Filter | Adds a Role Filter box beside the group finder with Tank, Healer and DPS ticks, so the Browse list only shows listings with the roles you want. | `/gfrf`, plus `on`, `off`, `tank`, `healer`, `dps`, `leader`, `norole`, `reset` |
 | Hide Party Text | Hides the health and power numbers on the party frames, and shows a party member's numbers only while you hover them. | |
+| Hide Questie Markers on Alt | While you hold Alt, Questie's kill (sword) and loot (bag) markers on the minimap disappear, so the hunter tracking blips under them (Track Beasts and the like) show. They come back when you let go. Needs Questie. | |
 | Hide Sell Price | Hides the game's own "Sell Price" line on item tooltips while Auctionator shows its Vendor line. Needs Auctionator. | |
 | Leatrix Turn-in Fix | Finishes quest turn-ins that Leatrix Plus's quest automation leaves waiting on Continue (a required item is a crafting reagent or account-bound). Follows Leatrix's own quest settings. Needs Leatrix Plus. | |
 | Meter Toggle | Shows or hides the built-in damage meter, using the same setting as Options > Advanced > Enable Damage Meter. Waits until combat ends if used in combat. | `/dps`, `/dps on`, `/dps off`, `/dps status` |
@@ -38,7 +40,7 @@ Add a file to `Modules\`, list it in `KyrPlus.toc`, and call `ns.RegisterModule`
 
 ## History
 
-These were eleven separate addons: AttuneChecklist, EditModeBarGhosts, GroupFinderRoleFilter, HidePartyText, HideSellPrice, LeatrixTurnInFix, MeterToggle, QuestieFlightPaths (titled Flight Paths Known), QuiverInBags, RestedForever and ShortStatusText. Their behaviour and slash commands are unchanged, except that HideSellPrice's `/hsp` on/off command is replaced by its switch in the window.
+The first eleven tweaks were separate addons: AttuneChecklist, EditModeBarGhosts, GroupFinderRoleFilter, HidePartyText, HideSellPrice, LeatrixTurnInFix, MeterToggle, QuestieFlightPaths (titled Flight Paths Known), QuiverInBags, RestedForever and ShortStatusText. Their behaviour and slash commands are unchanged, except that HideSellPrice's `/hsp` on/off command is replaced by its switch in the window.
 
 ## Install
 

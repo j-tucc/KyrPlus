@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Kyr Plus
 ## Notes: Small quality-of-life tweaks for WoW: Forever, each with its own switch. Type /kyr to open its window.
-## Version: 1.2.0
+## Version: 1.3.0
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## SavedVariables: KyrPlusDB
 ## SavedVariablesPerCharacter: KyrPlusCharDB
@@ -9,12 +9,14 @@
 Core.lua
 Modules\AttuneChecklist.lua
 Modules\EditModeBarGhosts.lua
+Modules\FactoruideStepChime.lua
 Modules\FlightPathsKnown.lua
 Modules\GroupFinderRoleFilter.lua
 Modules\HidePartyText.lua
 Modules\HideSellPrice.lua
 Modules\LeatrixTurnInFix.lua
 Modules\MeterToggle.lua
+Modules\QuestieAltHide.lua
 Modules\QuiverInBags.lua
 Modules\RestedForever.lua
 Modules\ShortStatusText.lua
