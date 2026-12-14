@@ -20,7 +20,6 @@ Drag the window to move it. It reopens where you left it, on the section you las
 |---|---|---|
 | Attune Checklist | Adds a Checklist tab to Attune's dungeon pages: the quests to have in your log before you go in, and the ones you pick up inside, each ticked while it's in your log. Needs Attune. | |
 | Edit Mode Bar Ghosts | Adds a "Hide action bar overlays" box under the Edit Mode window, so you can select and move the frames under your action bars without moving the bars. | `/ebg` toggles the box |
-| Factoruide Step Chime | Plays a chime when you finish the Factoruide guide step you're on (a quest objective, or a grind to a level), so you know to look at its tracker and pick what's next. Accepts and turn-ins don't chime, and nothing plays while Factoruide's windows are hidden. Needs Factoruide. | `/fgchime` plays it and lists the sounds, `/fgchime 1` to `4` picks one |
 | Flight Paths Known | Records which flight paths each character knows, and shows it on Questie's flight master tooltips and as green or red Leatrix Maps flight icons. Open a flight map once per continent to sync it. | `/qfp`, `/qfp questie`, `/qfp reset` |
 | Group Finder Filter | Adds a Role Filter box beside the group finder with Tank, Healer and DPS ticks, so the Browse list only shows listings with the roles you want. | `/gfrf`, plus `on`, `off`, `tank`, `healer`, `dps`, `leader`, `norole`, `reset` |
 | Hide Party Text | Hides the health and power numbers on the party frames, and shows a party member's numbers only while you hover them. | |
