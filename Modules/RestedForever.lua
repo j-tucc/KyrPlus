@@ -1,5 +1,7 @@
 -- Rested Forever: /xp shows every character Alts Forever knows about, how much rested XP each has built up
 -- (estimated for logged-out ones) and which logged out outside an inn. Reads AltsForeverDB only; never writes to it.
+-- Characters can be hidden from the list (deleted ones, say): the names are kept in this module's own saved table, so
+-- nothing is removed from Alts Forever, and the Hidden view brings them back.
 local _, ns = ...
 
 ---------------------------------------------------------------------------
@@ -21,8 +23,10 @@ local REFRESH_SECONDS = 15                -- panel refresh while open
 local floor, max, min, format = math.floor, math.max, math.min, string.format
 local ROW_H, PANEL_W, PANEL_H = 50, 440, 470
 
-local db -- this module's saved table: pos = { point, relativePoint, x, y }
-local frame, footer, empty, content
+local db -- this module's saved table: pos = { point, relativePoint, x, y }, hidden = { [character key] = true }
+local frame, footer, empty, content, title, viewButton
+local showHidden = false -- the Hidden view: lists the hidden characters instead
+local Refresh
 local rows = {}
 
 local function MaxLevel()
@@ -118,21 +122,34 @@ local function Describe(key, c, now, liveKey)
 	return d
 end
 
+-- The characters for the current view, sorted, and how many are hidden. The character you're on is never hidden.
 local function Collect()
 	local alts = AltsForeverDB
-	local list = {}
-	if type(alts) ~= "table" or type(alts.chars) ~= "table" then return list end
+	local list, hiddenCount = {}, 0
 	local now, liveKey = time(), PlayerKey()
+	if type(alts) ~= "table" or type(alts.chars) ~= "table" then return list, now, hiddenCount end
 	for key, c in pairs(alts.chars) do
-		local d = Describe(key, c, now, liveKey)
-		if d then list[#list + 1] = d end
+		local hidden = key ~= liveKey and db.hidden[key] or false
+		if hidden then hiddenCount = hiddenCount + 1 end
+		if hidden == showHidden then
+			local d = Describe(key, c, now, liveKey)
+			if d then list[#list + 1] = d end
+		end
 	end
 	table.sort(list, function(a, b)
 		if a.pct ~= b.pct then return a.pct > b.pct end
 		if a.level ~= b.level then return a.level > b.level end
 		return a.name < b.name
 	end)
-	return list, now
+	return list, now, hiddenCount
+end
+
+-- Hide a character from the list, or bring it back when the Hidden view is showing
+local function ToggleHidden(key)
+	db.hidden[key] = not showHidden or nil
+	GameTooltip:Hide()
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+	Refresh()
 end
 
 ---------------------------------------------------------------------------
@@ -153,8 +170,31 @@ local function GetRow(i)
 	r.name:SetJustifyH("LEFT")
 
 	r.saved = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	r.saved:SetPoint("TOPRIGHT", -4, -5)
+	r.saved:SetPoint("TOPRIGHT", -22, -5)
 	r.saved:SetJustifyH("RIGHT")
+
+	-- Hide (or, in the Hidden view, bring back): faint until the mouse is on it
+	r.hide = CreateFrame("Button", nil, r)
+	r.hide:SetSize(14, 14)
+	r.hide:SetPoint("TOPRIGHT", -3, -3)
+	r.hide.icon = r.hide:CreateTexture(nil, "ARTWORK")
+	r.hide.icon:SetAllPoints()
+	r.hide:SetAlpha(0.4)
+	r.hide:SetScript("OnClick", function(self) ToggleHidden(self.key) end)
+	r.hide:SetScript("OnEnter", function(self)
+		self:SetAlpha(1)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		if showHidden then
+			GameTooltip:SetText("Show " .. self.name .. " again")
+			GameTooltip:AddLine("Puts it back on the rested XP list.", 1, 0.82, 0, true)
+		else
+			GameTooltip:SetText("Hide " .. self.name)
+			GameTooltip:AddLine("Takes it off this list, for a deleted character say. Hidden, at the top of the window, brings it back.",
+				1, 0.82, 0, true)
+		end
+		GameTooltip:Show()
+	end)
+	r.hide:SetScript("OnLeave", function(self) self:SetAlpha(0.4); GameTooltip:Hide() end)
 
 	r.bar = CreateFrame("StatusBar", nil, r)
 	r.bar:SetPoint("TOPLEFT", 4, -19)
@@ -188,6 +228,9 @@ local function FillRow(r, d, now)
 	else
 		r.saved:SetText(d.saved and ("saved " .. Ago(now - d.saved)) or "never saved")
 	end
+	r.hide.key, r.hide.name = d.key, d.name
+	r.hide.icon:SetTexture(showHidden and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+	r.hide:SetShown(not d.live)   -- the character you're on always stays on the list
 	r.warn:SetText("")
 	r:SetAlpha(1)
 
@@ -231,8 +274,15 @@ local function FillRow(r, d, now)
 	end
 end
 
-local function Refresh()
-	local list, now = Collect()
+function Refresh()
+	local list, now, hiddenCount = Collect()
+	if showHidden and hiddenCount == 0 then   -- the last one was brought back
+		showHidden = false
+		list, now, hiddenCount = Collect()
+	end
+	title:SetText(showHidden and "Hidden characters" or "Rested XP")
+	viewButton:SetText(showHidden and "Back" or format("Hidden (%d)", hiddenCount))
+	viewButton:SetShown(showHidden or hiddenCount > 0)
 	for i, d in ipairs(list) do
 		local r = GetRow(i)
 		FillRow(r, d, now)
@@ -281,9 +331,18 @@ local function Build()
 	frame:Hide()
 	tinsert(UISpecialFrames, "KyrPlusRestedXPFrame")   -- Escape closes it
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOP", 0, -18)
-	title:SetText("Rested XP")
+
+	-- Switches to the hidden characters and back; only there while some are hidden
+	viewButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	viewButton:SetSize(90, 20)
+	viewButton:SetPoint("TOPLEFT", 18, -17)
+	viewButton:SetScript("OnClick", function()
+		showHidden = not showHidden
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+		Refresh()
+	end)
 
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -6, -6)
@@ -304,7 +363,7 @@ local function Build()
 	scroll:SetScrollChild(content)
 
 	local since = 0
-	frame:SetScript("OnShow", function() since = 0; Refresh() end)
+	frame:SetScript("OnShow", function() since = 0; showHidden = false; Refresh() end)
 	frame:SetScript("OnUpdate", function(_, elapsed)
 		since = since + elapsed
 		if since >= REFRESH_SECONDS then since = 0; Refresh() end
@@ -325,12 +384,13 @@ ns.RegisterModule({
 	name = "Rested Forever",
 	category = "Characters",
 	group = "Rested XP",
-	description = "A window listing every character Alts Forever knows about, with how much rested XP each has built up (estimated for logged-out ones) and which ones logged out outside an inn.",
+	description = "A window listing every character Alts Forever knows about, with how much rested XP each has built up (estimated for logged-out ones) and which ones logged out outside an inn. The x beside a character hides it, for deleted ones say, and Hidden at the top brings it back.",
 	commands = "/xp opens or closes the rested XP window (also /restedforever).",
 	requires = "AltsForever",
 	requiresTitle = "Alts Forever",
 	OnLogin = function(moduleDB)
 		db = moduleDB
+		db.hidden = db.hidden or {}
 		Build()
 		SLASH_KYRPLUS_RESTEDFOREVER1 = "/xp"
 		SLASH_KYRPLUS_RESTEDFOREVER2 = "/restedforever"
